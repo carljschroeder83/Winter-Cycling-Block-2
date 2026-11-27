@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#0FA8A0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Winter Block 2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Carl's Winter Cycling Block 2 - 26 Nov 26</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   Change a value here and it propagates everywhere. No hunting.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── Brand — teal / yellow / hot pink ──────────────────────────────────── */
+  --teal:#0FA8A0;
+  --teal-deep:#085041;
+  --yellow:#FFC933;
+  --pink:#E0117F;
+
+  /* ── Surfaces & ink ─────────────────────────────────────────────────────── */
+  --bg:#F2FAF8;
+  --surface:#ffffff;
+  --sunk:#E7F5F1;
+  --line:#CFE9E2;
+  --line-soft:#DEF0EA;
+  --ink:#0B2C27;       /* primary text    — near-black teal, ~15:1 on --bg */
+  --ink-2:#3F5B55;     /* secondary text  — dark teal-grey, AAA on --bg    */
+  --ink-3:#5C7871;     /* labels, meta    — mid teal-grey, AA on --bg      */
+
+  /* ── Session-type accents — drive both badges and the card spine ────────── */
+  --run:#085041;   --run-bg:#D6F2EA;
+  --ride:#0B6B7A;  --ride-bg:#D7F1F5;
+  --str:#7A5A00;   --str-bg:#FFF1B8;
+  --hit:#99245A;   --hit-bg:#FBDCEA;
+  --rst:#5C6A66;   --rst-bg:#E7EFEC;
+  --key:#E0117F;
+
+  /* ── Status ─────────────────────────────────────────────────────────────── */
+  --done:#0B7A5B;       /* 5.6:1 with white text (AA) */
+  --done-soft:#1FAE82;  /* borders + progress fill only — never text */
+  --danger:#B4342F;     /* 5.6:1 on --bg (AA) */
+
+  /* ── Type scale ─────────────────────────────────────────────────────────────
+     All rem. The app now respects your phone's system text-size setting —
+     bump text size in Android settings and the whole thing scales.
+     --fs-xs is the floor. Nothing gets smaller than 13px.                     */
+  --fs-xs:0.8125rem;   /* 13px */
+  --fs-sm:0.875rem;    /* 14px */
+  --fs-base:1rem;      /* 16px — session detail, card body */
+  --fs-md:1.0625rem;   /* 17px — session names */
+  --fs-lg:1.375rem;    /* 22px */
+  --fs-xl:1.75rem;     /* 28px — page title, metric values */
+
+  --ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ff-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+
+  /* ── Space & shape ──────────────────────────────────────────────────────── */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --r-sm:6px; --r:10px; --r-lg:14px; --r-pill:999px;
+  --tap:44px;          /* minimum touch target — WCAG 2.5.5 AAA */
+  --shadow:0 1px 2px rgba(23,23,26,.04),0 2px 10px rgba(23,23,26,.045);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:100%;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--ff);
+  font-size:var(--fs-base);
+  line-height:1.5;
+  background:var(--bg);
+  color:var(--ink);
+  padding:var(--sp-5);
+  max-width:860px;
+  margin:0 auto;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+
+/* Visible keyboard focus everywhere — nothing relies on the browser default */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-sm)}
+
+h1{
+  font-size:var(--fs-xl);
+  font-weight:700;
+  letter-spacing:-0.02em;
+  line-height:1.15;
+  margin-bottom:var(--sp-2);
+}
+.subtitle{
+  font-size:var(--fs-sm);
+  color:var(--ink-2);
+  margin-bottom:var(--sp-6);
+  max-width:60ch;
+}
+.sec{margin-bottom:var(--sp-6)}
+.sec-label{
+  font-size:var(--fs-xs);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.09em;
+  color:var(--ink-3);
+  margin-bottom:var(--sp-3);
+}
+.phase-note{
+  font-size:var(--fs-sm);
+  color:var(--ink-2);
+  margin-bottom:var(--sp-3);
+  max-width:75ch;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHASE + WEEK TABS  — all tap targets meet 44px
+   ═══════════════════════════════════════════════════════════════════════════ */
+.phase-tabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-4);flex-wrap:wrap}
+.phase-tab{
+  font-size:var(--fs-sm);
+  font-weight:600;
+  min-height:var(--tap);
+  padding:0 var(--sp-4);
+  border-radius:var(--r-pill);
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink-2);
+  transition:background .15s,color .15s,border-color .15s;
+}
+.phase-tab:hover{border-color:var(--ink-3);color:var(--ink)}
+.phase-tab.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.phase-panel{display:none}
+.phase-panel.active{display:block}
+
+.week-tabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3);flex-wrap:wrap}
+.week-tab{
+  font-size:var(--fs-sm);
+  font-weight:600;
+  min-height:var(--tap);
+  padding:0 var(--sp-4);
+  border-radius:var(--r-pill);
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink-2);
+  transition:background .15s,color .15s,border-color .15s;
+  white-space:nowrap;
+}
+.week-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.week-tab .wt-date{font-size:var(--fs-xs);font-weight:500;color:var(--ink-3);margin-top:1px}
+.week-tab:hover{border-color:var(--ink-3);color:var(--ink)}
+.week-tab.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.week-tab.active .wt-date{color:#F7C7DF}
+/* The live week is ringed even when you've tabbed away from it */
+.week-tab.is-now{box-shadow:0 0 0 2px var(--teal)}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TODAY BAR — the app answers "what am I doing today?" before you scroll
+   ═══════════════════════════════════════════════════════════════════════════ */
+.today-bar{
+  display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
+  background:var(--teal-deep);
+  color:#fff;
+  border-radius:var(--r-lg);
+  padding:var(--sp-4);
+  margin-bottom:var(--sp-5);
+  box-shadow:var(--shadow);
+}
+.tb-main{flex:1 1 220px;min-width:0}
+.tb-kicker{
+  display:block;
+  font-size:var(--fs-xs);font-weight:700;
+  text-transform:uppercase;letter-spacing:0.09em;
+  color:#9FDDCB;
+  margin-bottom:2px;
+}
+.tb-session{display:block;font-size:var(--fs-md);font-weight:700;line-height:1.25}
+.tb-meta{display:block;font-size:var(--fs-sm);color:#BFE9DD;margin-top:2px}
+.tb-btn{
+  font-size:var(--fs-sm);font-weight:600;
+  min-height:var(--tap);padding:0 var(--sp-4);
+  border-radius:var(--r-sm);
+  border:1px solid #1D8A78;
+  background:transparent;color:#fff;
+  white-space:nowrap;
+}
+.tb-btn:hover{background:#0B6B5E;border-color:#5DCAA5}
+
+/* Week date range above the focus bar */
+.week-dates{
+  font-size:var(--fs-sm);font-weight:600;
+  color:var(--ink-3);
+  margin-bottom:var(--sp-2);
+  letter-spacing:0.01em;
+}
+.week-dates .live{color:var(--done);font-weight:700}
+
+/* Today's card — ringed, so the right session is obvious in a 7-card stack */
+.day-card.is-today{border-color:var(--ink);border-width:2px;padding:calc(var(--sp-4) - 1px) calc(var(--sp-4) - 1px) calc(var(--sp-4) - 1px) calc(var(--sp-4) + 5px)}
+.day-card.is-today.done-card{border-color:var(--done)}
+.day-name .dn-date{font-weight:500;letter-spacing:0.02em;text-transform:none;color:var(--ink-3);margin-left:var(--sp-2)}
+.dn-today{
+  display:inline-block;margin-left:var(--sp-2);
+  background:var(--ink);color:#fff;
+  font-size:var(--fs-xs);font-weight:700;letter-spacing:0.06em;
+  padding:1px var(--sp-2);border-radius:var(--r-pill);
+}
+.day-card.is-past{opacity:.82}
+/* Completed-week tick now sits inside the pill — no clipping at container edges */
+.week-tab.wdone::after{content:'✓';margin-left:var(--sp-2);color:var(--done);font-weight:700}
+.week-tab.active.wdone::after{color:#6FDCB8}
+.week-panel{display:none}
+.week-panel.active{display:block}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WEEK CONTEXT — focus bar, deload banner, sticky summary
+   ═══════════════════════════════════════════════════════════════════════════ */
+.week-focus{
+  font-size:var(--fs-base);
+  color:var(--ink-2);
+  margin-bottom:var(--sp-2);
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--sunk);
+  border-radius:var(--r);
+  border-left:4px solid var(--ink);
+}
+.week-focus strong{color:var(--ink)}
+.deload-banner{
+  background:var(--str-bg);
+  border:1px solid #F0D783;
+  border-radius:var(--r);
+  padding:var(--sp-3) var(--sp-4);
+  font-size:var(--fs-sm);
+  font-weight:500;
+  color:var(--str);
+  margin-bottom:var(--sp-2);
+}
+.week-summary{
+  display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap;
+  background:var(--sunk);
+  border-radius:var(--r);
+  padding:var(--sp-3) var(--sp-4);
+  margin-bottom:var(--sp-3);
+  font-size:var(--fs-sm);
+  color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.week-summary strong{color:var(--ink);font-weight:700}
+.pbar-wrap{
+  background:#dedcd3;
+  border-radius:var(--r-pill);
+  height:8px;width:96px;
+  overflow:hidden;
+  display:inline-block;vertical-align:middle;
+  margin-left:var(--sp-1);
+}
+.pbar-fill{height:100%;background:var(--done-soft);border-radius:var(--r-pill);transition:width .3s ease}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAY CARDS
+   SIGNATURE: the intensity spine. Every card carries a full-height colour bar
+   in its session-type colour, so a week reads as a stripe pattern before you
+   read a single word — the pyramidal intensity distribution made visible.
+   Colour is resolved from the badge class via :has(), so no JS change needed.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.day-grid{
+  display:grid;
+  grid-template-columns:1fr;   /* always one session per row — never squished */
+  gap:var(--sp-3);
+  margin-bottom:var(--sp-3);
+}
+.day-card{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 6px);
+  display:flex;flex-direction:column;gap:var(--sp-2);
+  box-shadow:var(--shadow);
+  transition:border-color .15s,box-shadow .15s;
+  --spine:var(--line);
+}
+.day-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:6px;
+  background:var(--spine);
+  border-radius:var(--r-lg) 0 0 var(--r-lg);
+}
+.day-card:has(.b-run){--spine:var(--run)}
+.day-card:has(.b-ride){--spine:var(--ride)}
+.day-card:has(.b-str){--spine:var(--str)}
+.day-card:has(.b-hit){--spine:var(--hit)}
+.day-card:has(.b-rst){--spine:#C3D6D1}
+.day-card:has(.b-key){--spine:var(--key)}
+
+/* Key sessions carry visible weight — they should look like the week's spine */
+.day-card:has(.b-key){border-color:#bfbdb2;box-shadow:0 2px 4px rgba(23,23,26,.06),0 6px 18px rgba(23,23,26,.07)}
+.day-card:has(.b-key) .session-name{font-size:var(--fs-lg);letter-spacing:-0.01em}
+
+.day-card.rest-bg{background:#fbfaf6;box-shadow:none}
+.day-card.done-card{border-color:var(--done-soft);border-width:2px;padding:calc(var(--sp-4) - 1px) calc(var(--sp-4) - 1px) calc(var(--sp-4) - 1px) calc(var(--sp-4) + 5px)}
+.day-card.skip-card{opacity:.55}
+
+.day-name{
+  font-size:var(--fs-xs);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--ink-3);
+}
+.session-name{
+  font-size:var(--fs-md);
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.25;
+  letter-spacing:-0.005em;
+}
+.session-detail{
+  font-size:var(--fs-base);
+  color:var(--ink-2);
+  line-height:1.55;
+  flex:1;
+  font-variant-numeric:tabular-nums;  /* paces and splits align like a log */
+}
+.day-card > .badge{position:absolute;top:var(--sp-4);right:var(--sp-4)}
+.day-card > .day-name{padding-right:130px}
+.badge{
+  display:inline-block;
+  font-size:var(--fs-xs);
+  font-weight:700;
+  letter-spacing:0.02em;
+  padding:var(--sp-1) var(--sp-2);
+  border-radius:var(--r-sm);
+  width:fit-content;
+}
+.b-run{background:var(--run-bg);color:var(--run)}
+.b-ride{background:var(--ride-bg);color:var(--ride)}
+.b-str{background:var(--str-bg);color:var(--str)}
+.b-hit{background:var(--hit-bg);color:var(--hit)}
+.b-rst{background:var(--rst-bg);color:var(--rst)}
+.b-key{background:var(--key);color:#fff}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SESSION INTENT PANEL
+   ═══════════════════════════════════════════════════════════════════════════ */
+.intent{
+  display:none;
+  margin-top:var(--sp-1);
+  background:var(--sunk);
+  border-radius:var(--r);
+  padding:var(--sp-3) var(--sp-3);
+  border-left:3px solid var(--ink);
+}
+.intent.vis{display:block}
+.intent-hd{font-size:var(--fs-sm);font-weight:700;color:var(--ink);margin-bottom:var(--sp-2)}
+.intent-row{margin-bottom:var(--sp-2)}
+.intent-row:last-child{margin-bottom:0}
+.intent-lbl{
+  display:block;
+  font-size:var(--fs-xs);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--ink-3);
+  margin-bottom:2px;
+}
+.intent-txt{font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}
+.intent-row.fail .intent-lbl{color:var(--danger)}
+.intent-row.fail .intent-txt{color:#8F2F2A}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONTROLS — every tappable thing is at least 44px
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ctrl-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
+  gap:var(--sp-2);
+  margin-top:var(--sp-2);
+  padding-top:var(--sp-2);
+  border-top:1px solid var(--line-soft);
+}
+.tbtn{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  min-width:0;
+  font-size:var(--fs-sm);
+  font-weight:600;
+  min-height:var(--tap);
+  padding:0 var(--sp-2);
+  border-radius:var(--r-sm);
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink-2);
+  transition:background .12s,color .12s,border-color .12s;
+  white-space:nowrap;
+}
+.tbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.tbtn .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Icons inherit --ico so each button can tint independently of its label,
+   then flip to the fill colour when the button becomes active. */
+.tbtn .ico{width:1.125rem;height:1.125rem;flex:none;color:var(--ico,currentColor)}
+.tbtn .emoji{font-size:1.0625rem;line-height:1;flex:none}
+.tbtn-done{--ico:var(--done)}
+.tbtn-skip{--ico:var(--danger)}
+.tbtn-notes{--ico:var(--ink-3)}
+.tbtn.is-done{background:var(--done);color:#fff;border-color:var(--done);--ico:#fff}
+.tbtn.is-skip{background:var(--sunk);color:var(--ink-3);border-color:var(--line);--ico:var(--ink-3)}
+/* Open state for the two disclosure buttons (intent, notes) */
+.tbtn.is-open{background:var(--sunk);border-color:var(--ink-3);color:var(--ink)}
+
+/* ── Sleep & energy ──────────────────────────────────────────────────────── */
+.sleep-row{
+  display:flex;align-items:center;gap:var(--sp-1);flex-wrap:wrap;
+  margin-top:var(--sp-2);
+  padding-top:var(--sp-2);
+  border-top:1px solid var(--line-soft);
+}
+.slabel{font-size:var(--fs-sm);color:var(--ink-2);white-space:nowrap}
+.sinput{
+  width:62px;
+  min-height:var(--tap);
+  font-size:var(--fs-base);
+  font-variant-numeric:tabular-nums;
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  padding:0 var(--sp-2);
+  text-align:center;
+  background:var(--surface);
+  color:var(--ink);
+}
+.sinput:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.ebtn{
+  font-size:var(--fs-lg);
+  line-height:1;
+  min-width:var(--tap);min-height:var(--tap);
+  background:none;
+  border:1px solid transparent;
+  border-radius:var(--r-sm);
+  padding:0;
+  opacity:.3;
+  transition:opacity .12s,background .12s;
+}
+.ebtn:hover{opacity:.65}
+.ebtn.active{opacity:1;background:var(--sunk);border-color:var(--line)}
+
+/* ── Notes ───────────────────────────────────────────────────────────────── */
+.ntxt{
+  margin-top:var(--sp-2);
+  width:100%;
+  font-size:var(--fs-base);
+  line-height:1.5;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:var(--sp-3);
+  background:#fbfaf6;
+  color:var(--ink);
+  resize:vertical;
+  min-height:72px;
+  display:none;
+}
+.ntxt.vis{display:block}
+.ntxt::placeholder,.wnote::placeholder{color:var(--ink-3)}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WEEK NOTE + EXPORT
+   ═══════════════════════════════════════════════════════════════════════════ */
+.wnote-wrap{margin-top:var(--sp-4)}
+.wnote-hdr{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-wrap:wrap}
+.wnote-lbl{font-size:var(--fs-sm);font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em}
+.wnote{
+  width:100%;
+  font-size:var(--fs-base);
+  line-height:1.55;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--surface);
+  color:var(--ink);
+  min-height:96px;
+  resize:vertical;
+}
+.exp-btn{
+  font-size:var(--fs-sm);
+  font-weight:600;
+  min-height:var(--tap);
+  padding:0 var(--sp-4);
+  border-radius:var(--r-sm);
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+}
+.exp-btn:hover{background:var(--sunk);border-color:var(--ink-3)}
+.clr-btn{
+  font-size:var(--fs-sm);
+  color:var(--danger);
+  background:none;border:none;
+  margin-left:auto;
+  min-height:var(--tap);
+  padding:0 var(--sp-1);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.exp-out{display:none;margin-top:var(--sp-3);background:var(--sunk);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
+.exp-hdr{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-wrap:wrap}
+.exp-lbl{font-size:var(--fs-sm);font-weight:700;color:var(--ink-3)}
+.copy-btn{
+  font-size:var(--fs-sm);
+  font-weight:600;
+  min-height:var(--tap);
+  padding:0 var(--sp-4);
+  border-radius:var(--r-sm);
+  border:1px solid var(--ink);
+  background:var(--ink);
+  color:#fff;
+}
+.exp-txt{
+  width:100%;
+  font-size:var(--fs-sm);
+  font-family:var(--ff-mono);
+  line-height:1.5;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:var(--sp-3);
+  background:var(--surface);
+  color:var(--ink);
+  min-height:180px;
+  resize:vertical;
+  white-space:pre-wrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REFERENCE SECTIONS — cards, strength boxes, rules, metrics
+   ═══════════════════════════════════════════════════════════════════════════ */
+.divider{border:none;border-top:1px solid var(--line);margin:var(--sp-6) 0}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:var(--sp-4) var(--sp-5);
+  margin-bottom:var(--sp-3);
+  box-shadow:var(--shadow);
+}
+.card-title{font-size:var(--fs-md);font-weight:700;color:var(--ink);margin-bottom:var(--sp-2);line-height:1.3}
+.card-body{font-size:var(--fs-base);color:var(--ink-2);line-height:1.6;max-width:78ch}
+.card-body strong{color:var(--ink)}
+.sbox{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:var(--sp-4) var(--sp-5);
+  margin-bottom:var(--sp-3);
+  box-shadow:var(--shadow);
+}
+.sbox-title{font-size:var(--fs-md);font-weight:700;color:var(--ink);margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.sbox ul{padding-left:1.25rem;margin:0}
+.sbox li{font-size:var(--fs-base);color:var(--ink-2);line-height:1.65;margin-bottom:var(--sp-1);font-variant-numeric:tabular-nums}
+.sbox li strong{color:var(--ink)}
+.sbox-note{font-size:var(--fs-sm);color:var(--ink-2);margin-top:var(--sp-3);line-height:1.55}
+
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--sp-3)}
+.rule{background:var(--sunk);border-radius:var(--r);padding:var(--sp-4)}
+.rule-title{font-size:var(--fs-sm);font-weight:700;color:var(--ink);margin-bottom:var(--sp-1);text-transform:uppercase;letter-spacing:0.05em}
+.rule-body{font-size:var(--fs-base);color:var(--ink-2);line-height:1.55}
+
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-5)}
+.metric{background:var(--sunk);border-radius:var(--r);padding:var(--sp-4)}
+.metric-label{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink-3);margin-bottom:var(--sp-1)}
+.metric-value{font-size:var(--fs-xl);font-weight:700;color:var(--ink);letter-spacing:-0.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.metric-sub{font-size:var(--fs-sm);color:var(--ink-2);margin-top:var(--sp-1);line-height:1.45}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width:560px){
+  body{padding:var(--sp-3)}
+  .day-grid{gap:var(--sp-2)}
+  h1{font-size:var(--fs-lg)}
+  .card,.sbox{padding:var(--sp-4)}
+  /* Week progress stays in view while you scroll a 7-day stack */
+  .week-summary{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(23,23,26,.06)}
+  .exp-txt{min-height:220px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PREFERENCES
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media print{
+  .ctrl-row,.sleep-row,.ntxt,.wnote-wrap,.phase-tabs,.week-tabs{display:none!important}
+  .phase-panel,.week-panel{display:block!important}
+  body{padding:0;max-width:none}
+  .day-card{break-inside:avoid;box-shadow:none}
+}
+.version-stamp{font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:calc(-1 * var(--sp-2)) 0 var(--sp-2)}
+</style>
+</head>
+<body>
+
+<h1>Carl's Winter Cycling Block 2</h1>
+<p class="version-stamp">Version 1 &middot; 26 Nov 2026</p>
+<p class="subtitle">Convert MAP into threshold &middot; protect AC &middot; build volume &middot; Mon 30 Nov 2026 &ndash; Sun 24 Jan 2027 &middot; West Byfleet &middot; 8 weeks</p>
+
+<div class="today-bar" id="today-bar"></div>
+
+<div class="sec">
+<p class="sec-label">New baseline &mdash; 4DP, 26 Nov 2026</p>
+<div class="metric-row">
+  <div class="metric"><p class="metric-label">NM &middot; 5s</p><p class="metric-value">970W</p><p class="metric-sub">First valid gearing &middot; Oct 824 was big-ring limited</p></div>
+  <div class="metric"><p class="metric-label">AC &middot; 1min</p><p class="metric-value">477W</p><p class="metric-sub">+4% &middot; the weakest dimension, protect it</p></div>
+  <div class="metric"><p class="metric-label">MAP &middot; 5min</p><p class="metric-value">326W</p><p class="metric-sub">+10% &middot; the standout gain</p></div>
+  <div class="metric"><p class="metric-label">FTP &middot; 20min</p><p class="metric-value">264W</p><p class="metric-sub">+6% &middot; 2.49 W/kg at 106kg</p></div>
+  <div class="metric"><p class="metric-label">FTP / MAP</p><p class="metric-value">81%</p><p class="metric-sub">Down from 84% &middot; goal 83%+</p></div>
+</div>
+<p class="sec-label">Power zones &mdash; from FTP 264 / MAP 326 / AC 477</p>
+<div class="metric-row">
+  <div class="metric"><p class="metric-label">Z2</p><p class="metric-value">150&ndash;195W</p><p class="metric-sub">Long rides, 90+ rpm</p></div>
+  <div class="metric"><p class="metric-label">Tempo</p><p class="metric-value">200&ndash;235W</p><p class="metric-sub">76&ndash;89% FTP</p></div>
+  <div class="metric"><p class="metric-label">Sweet spot</p><p class="metric-value">235&ndash;248W</p><p class="metric-sub">89&ndash;94% FTP</p></div>
+  <div class="metric"><p class="metric-label">Threshold</p><p class="metric-value">250&ndash;277W</p><p class="metric-sub">95&ndash;105% FTP</p></div>
+  <div class="metric"><p class="metric-label">MAP</p><p class="metric-value">295&ndash;325W</p><p class="metric-sub">90&ndash;100% MAP</p></div>
+  <div class="metric"><p class="metric-label">AC</p><p class="metric-value">430&ndash;477W</p><p class="metric-sub">1-min, 105+ rpm</p></div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">Weekly targets</p>
+<div class="metric-row">
+  <div class="metric"><p class="metric-label">Cycling volume</p><p class="metric-value">4&ndash;6h</p><p class="metric-sub">Up from 4&ndash;5h &middot; added on the Saturday ride</p></div>
+  <div class="metric"><p class="metric-label">Key rides</p><p class="metric-value">2&ndash;3&times;</p><p class="metric-sub">Tue threshold, Thu MAP, Fri AC/NM</p></div>
+  <div class="metric"><p class="metric-label">Long ride</p><p class="metric-value">2 &rarr; 3h</p><p class="metric-sub">Saturday outdoor, Z2</p></div>
+  <div class="metric"><p class="metric-label">Circuit + run</p><p class="metric-value">1&times; each</p><p class="metric-sub">Wed circuit &middot; Sun daylight run</p></div>
+  <div class="metric"><p class="metric-label">Rest day</p><p class="metric-value">Monday</p><p class="metric-sub">Non-negotiable</p></div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">8-week structure</p>
+<div class="phase-tabs">
+  <button class="phase-tab active" data-phase="p1" onclick="showPhase('p1',this)">Phase 1 &mdash; Convert (4 wks)</button>
+  <button class="phase-tab" data-phase="p2" onclick="showPhase('p2',this)">Phase 2 &mdash; Build &amp; Retest (4 wks)</button>
+</div>
+<div id="p1" class="phase-panel active">
+  <p class="phase-note">Goal: <strong>shift the emphasis from MAP to threshold.</strong> Week 1 is a reset. Weeks 2&ndash;3 introduce threshold volume (2&times;20, then 3&times;8 near 100% FTP) with one MAP session and the first dedicated AC work. Week 4 is the Christmas deload.</p>
+  <div class="week-tabs" id="p1-tabs"></div>
+  <div id="p1-weeks"></div>
+</div>
+<div id="p2" class="phase-panel">
+  <p class="phase-note">Goal: <strong>lift FTP to 275W+ and pull FTP/MAP back toward 83%.</strong> Threshold reaches 45&ndash;50 minutes per session, MAP reps lengthen from 5&times;4 to 5&times;5, and the Saturday ride reaches 3 hours. Week 8 is a deload that ends in the 4DP retest on Thursday 21 January.</p>
+  <div class="week-tabs" id="p2-tabs"></div>
+  <div id="p2-weeks"></div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="sec">
+<p class="sec-label">Programme aims &mdash; in priority order</p>
+<div class="card"><p class="card-title">1. Threshold: FTP 264 &rarr; 275W+</p><p class="card-body">The whole block. MAP rose 10% last time but FTP only 6%, so FTP/MAP fell from 84% to 81%. Tuesday threshold is the anchor and does not move. Add time at power, THEN raise power &mdash; never both in one week.</p></div>
+<div class="card"><p class="card-title">2. Hold the ceiling: MAP 326W</p><p class="card-body">One MAP session a week keeps what the last block built. Reps lengthen from 4 to 5 minutes. Cadence rises a couple of rpm &mdash; last block&rsquo;s gains were force-led.</p></div>
+<div class="card"><p class="card-title">3. Protect AC: 477 &rarr; 490W</p><p class="card-body">AC rose only 4% against 10% for MAP, so the anaerobic reserve (AC minus MAP) shrank from 162W to 151W. One short, fresh AC or NM session a week stops it eroding. Keep gearing identical so NM stays comparable.</p></div>
+<div class="card"><p class="card-title">4. Volume and weight</p><p class="card-body">You gained 6% FTP on 4&ndash;5 hours a week, so volume is the cheapest lever left. Target 106 &rarr; 101&ndash;103kg by the retest: at 102kg today&rsquo;s 264W is already 2.59 W/kg, and 275W would be 2.70.</p></div>
+</div>
+
+<div class="sec">
+<p class="sec-label">Session strategy &mdash; the one-variable rule</p>
+<div class="card"><p class="card-title">One target variable per session, decided before you start</p><p class="card-body">Every session moves one thing; everything else holds. <strong>Two consecutive sessions below band = hold, do not progress.</strong> Where a Wahoo SYSTM or Sufferfest session names its own targets, let it set them from the new 4DP and use the wattages here as a check. Do not override targets upward.</p></div>
+<div class="card"><p class="card-title">The abandonment rule &mdash; if a rep stops, the session stops</p><p class="card-body">If you abandon an effort, the session is over. No substitute reps, no bolt-on sprints. <strong>An abandoned rep is information</strong>, and burying it under replacement load destroys the information without buying any fitness.</p></div>
+</div>
+
+<div class="sec">
+<p class="sec-label">Session detail</p>
+<div class="sbox">
+  <div class="sbox-title"><span class="badge b-str">Wed</span> Garage circuit (22.5kg DB)</div>
+  <ul>
+    <li><strong>Round</strong> &mdash; goblet squat 15, push-ups 15, 1-arm row 10&ndash;12, KB swing 15, then 6 min core (plank shoulder taps, crab heel touches, roll-outs).</li>
+    <li><strong>Rounds</strong> &mdash; 3 in Weeks 1&ndash;3, 2 in deloads (Weeks 4 and 8), 4 in Weeks 5&ndash;7.</li>
+    <li><strong>Rule</strong> &mdash; if the legs are heavy, drop a round rather than carrying it into Thursday&rsquo;s MAP ride.</li>
+  </ul>
+</div>
+<div class="sbox">
+  <div class="sbox-title"><span class="badge b-key">4DP retest</span> Thursday 21 January &mdash; same conditions</div>
+  <ul>
+    <li><strong>Setup</strong> &mdash; same bike, big ring reachable, fan on, same room. Log gearing and temperature.</li>
+    <li><strong>Timing</strong> &mdash; mid-morning start, same fuelling as 26 Nov. Weigh in that morning.</li>
+    <li><strong>Pacing</strong> &mdash; 20 minutes evenly. The 26 Nov test had only a 2% gap between its best 8 minutes and its 20-minute average.</li>
+  </ul>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="sec">
+<p class="sec-label">Fatigue management</p>
+<div class="card"><p class="card-title">The soreness rule</p><p class="card-body">Heavy legs on a Tuesday or Thursday key ride: swap for Z2. Skipping one key ride is fine; two in a week makes it a maintenance week.</p></div>
+<div class="card"><p class="card-title">Run and ride</p><p class="card-body">Sunday run in daylight, easy only. If a run and a quality ride ever share a day, run first.</p></div>
+<div class="card"><p class="card-title">Fuelling</p><p class="card-body">30&ndash;40g carbs on threshold rides, 60g/h on rides over 2 hours, Torq in the bottle on key days. Deficit on Mon, Wed, Fri and rest days only &mdash; fully fuel Tue, Thu and Sat.</p></div>
+<div class="card"><p class="card-title">Reading heart rate</p><p class="card-body">The 26 Nov test showed peak HR 8&ndash;12bpm higher than 10 Oct at every effort, with no efficiency gain at threshold. That pair is unreliable, so do not read cardiac fitness from it. Track watts-per-heartbeat on a steady Z2 ride instead, always with the HRM 200.</p></div>
+</div>
+
+<div class="sec">
+<p class="sec-label">Retest targets &mdash; Thu 21 Jan 2027</p>
+<div class="metric-row">
+  <div class="metric"><p class="metric-label">FTP</p><p class="metric-value">275W+</p><p class="metric-sub">About +4% &middot; from 264W</p></div>
+  <div class="metric"><p class="metric-label">MAP</p><p class="metric-value">335W+</p><p class="metric-sub">About +3% &middot; from 326W</p></div>
+  <div class="metric"><p class="metric-label">AC</p><p class="metric-value">490W</p><p class="metric-sub">About +3% &middot; from 477W</p></div>
+  <div class="metric"><p class="metric-label">NM</p><p class="metric-value">970W+</p><p class="metric-sub">Same gearing as 26 Nov</p></div>
+  <div class="metric"><p class="metric-label">FTP / MAP</p><p class="metric-value">83%+</p><p class="metric-sub">Threshold catching up with the ceiling</p></div>
+</div>
+</div>
+
+<script>
+const PLAN = {
+  p1: { label:'Phase 1 — Convert', weeks:[
+    { n:1, focus:"<strong>Week 1 — Reset.</strong> Shake out Block 1, keep everything conversational.", deload:true, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Cadence builds + Z2", "d": "50 min: 40 min Z2 (150–180W) + 6 cadence builds, 90 rpm to max over 30s, full recovery.", "b": "b-ride"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 2 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "Z2 + Elements of Style", "d": "60 min Z2 @ 160–190W, smooth stroke, 92–95 rpm.", "b": "b-ride"},
+      {"n": "Fri", "s": "Recovery spin (optional)", "d": "30 min under 145W, above 90 rpm.", "b": "b-ride"},
+      {"n": "Sat", "s": "Long Z2 ride (outdoor)", "d": "1.5–2 h @ 150–195W. 40–60g carbs/h, conversational.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "8 km Z1 in daylight. Strides optional.", "b": "b-run"}
+    ]},
+    { n:2, focus:"<strong>Week 2 — Threshold volume starts.</strong> MAP drops to one session; threshold becomes the lead.", deload:false, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Threshold — Hell Hath No Fury", "d": "2×20 min @ 245–250W (93–95% FTP), 3 min easy. Second block matches the first.", "b": "b-key"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 3 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "MAP — 5×4 min", "d": "A Very Dark Place or equivalent: 5×4 min @ 300–315W, 4 min easy. Rep 5 = rep 1.", "b": "b-key"},
+      {"n": "Fri", "s": "Standing starts + Z2", "d": "45 min Z2 + 4×20s standing starts in a big gear, 5 min easy between. Same gearing every time.", "b": "b-ride"},
+      {"n": "Sat", "s": "Long Z2 ride", "d": "2 h @ 150–195W, 50–60g carbs/h.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "10 km Z1 in daylight.", "b": "b-run"}
+    ]},
+    { n:3, focus:"<strong>Week 3 — Raise the ceiling on threshold.</strong> Efforts reach 97–100% FTP; AC gets its first dedicated session.", deload:false, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Threshold — Angels", "d": "3×8 min @ 255–265W (97–100% FTP) with surges, 4 min easy.", "b": "b-key"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 3 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "MAP — Nine Hammers", "d": "Run at the new 4DP targets. Don’t override upward.", "b": "b-key"},
+      {"n": "Fri", "s": "AC — Omnium", "d": "Target 450W+ on the 1-min efforts, 105+ rpm.", "b": "b-key"},
+      {"n": "Sat", "s": "Long ride with tempo", "d": "2 h 15: Z2 with 2×10 min tempo (205–235W) in the second half.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run + strides", "d": "10 km Z1 + 4×20s strides.", "b": "b-run"}
+    ]},
+    { n:4, focus:"<strong>Week 4 — Christmas deload.</strong> Volume drops ~35%. Keep it festive and light.", deload:true, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Sweet spot — light", "d": "45 min: 3×8 min @ 235–245W, 4 min easy.", "b": "b-ride"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 2 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "Z2 + openers", "d": "45 min Z2 + 3×3 min @ 270–280W, full recovery. Finish fresh.", "b": "b-ride"},
+      {"n": "Fri", "s": "Rest", "d": "Full rest.", "b": "b-rst", "rest": true},
+      {"n": "Sat", "s": "Easy festive ride", "d": "90 min Z2 @ 150–185W. Coffee stop encouraged.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run (optional)", "d": "6–8 km Z1, or a walk.", "b": "b-run"}
+    ]}
+  ]},
+  p2: { label:'Phase 2 — Build &amp; Retest', weeks:[
+    { n:5, focus:"<strong>Week 5 — Build B.</strong> Longer reps everywhere; long ride reaches 2.5 h.", deload:false, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Threshold — Thin Air", "d": "40 min climb @ 238–248W (90–94% FTP), or 2×20 min if unavailable.", "b": "b-key"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 4 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "MAP — 5×5 min", "d": "5×5 min @ 295–310W (90–95% MAP), 4 min easy.", "b": "b-key"},
+      {"n": "Fri", "s": "AC — 6×1 min", "d": "6×1 min @ 430–470W, 5 min easy, 105+ rpm. Stop if rep 4 drops over 8%.", "b": "b-key"},
+      {"n": "Sat", "s": "Long ride with tempo", "d": "2.5 h Z2 + 2×15 min tempo (205–235W). 60g carbs/h.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "10 km Z1 in daylight.", "b": "b-run"}
+    ]},
+    { n:6, focus:"<strong>Week 6 — Threshold volume peak.</strong> 45 min at threshold in one session.", deload:false, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Threshold — 3×15 min", "d": "3×15 min @ 250–258W (95–98% FTP), 5 min easy.", "b": "b-key"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 4 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "MAP — 6×4 min", "d": "6×4 min @ 305–320W (94–98% MAP), 4 min easy. Even splits.", "b": "b-key"},
+      {"n": "Fri", "s": "NM — Violator", "d": "Violator, or 6×10s max @ 900W+ with 3 min easy. Keep gearing identical to the test.", "b": "b-key"},
+      {"n": "Sat", "s": "Long Z2 ride", "d": "2 h 45 @ 150–195W. 60g carbs/h.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "12 km Z1 in daylight.", "b": "b-run"}
+    ]},
+    { n:7, focus:"<strong>Week 7 — Peak.</strong> Last big week; sharpen rather than exhaust.", deload:false, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Threshold — 2×25 min", "d": "2×25 min @ 248–256W (94–97% FTP), 5 min easy.", "b": "b-key"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 4 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "MAP — 5×5 min hard", "d": "5×5 min @ 310–320W (95–98% MAP), 4 min easy. Hold the target.", "b": "b-key"},
+      {"n": "Fri", "s": "AC — 5×1 min", "d": "5×1 min @ 450–477W, 5 min easy, 105+ rpm.", "b": "b-key"},
+      {"n": "Sat", "s": "Long Z2 ride — peak", "d": "3 h @ 150–195W. 60g carbs/h. Last long ride of the block.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "10 km Z1.", "b": "b-run"}
+    ]},
+    { n:8, focus:"<strong>Week 8 — Deload + 4DP retest.</strong> Fresh legs for Thursday. Same setup as 26 Nov.", deload:true, days:[
+      {"n": "Mon", "s": "Rest / mobility", "d": "Full rest, or 15 min yoga (Hips & Hamstrings).", "b": "b-rst", "rest": true},
+      {"n": "Tue", "s": "Openers", "d": "45 min: Z2 + 3×3 min @ 255–265W, 5 min easy.", "b": "b-ride"},
+      {"n": "Wed", "s": "Garage circuit", "d": "DB circuit, 2 rounds (see Session detail) + 6 min core.", "b": "b-str"},
+      {"n": "Thu", "s": "🏁 4DP retest — Full Frontal", "d": "Same bike, big ring reachable, fan on, mid-morning, same fuelling. Log gearing and room temp. Weigh in.", "b": "b-key"},
+      {"n": "Fri", "s": "Recovery spin", "d": "30 min easy.", "b": "b-ride"},
+      {"n": "Sat", "s": "Easy ride", "d": "90–120 min Z2.", "b": "b-ride"},
+      {"n": "Sun", "s": "Easy run", "d": "8 km Z1.", "b": "b-run"}
+    ]}
+  ]}
+};
+
+// ── CALENDAR ANCHOR ──────────────────────────────────────────────────────────
+// The plan is pinned to real dates. Weeks run Monday→Sunday.
+// Week 1 = Mon 30 Nov 2026; Week 8 ends Sun 24 Jan 2027. Retest = Thu 21 Jan (Week 8).
+// If the plan ever slips a week, change ONLY the line below.
+const PLAN_START = new Date(2026, 10, 30);  // month is 0-indexed: 10 = November
+const TOTAL_WEEKS = 8;
+const DAY_MS = 86400000;
+
+function midnight(d){const x=new Date(d);x.setHours(0,0,0,0);return x;}
+function mondayOf(d){const x=midnight(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+// Whole days, rounded — immune to BST/GMT transitions inside the plan window
+function weekOffsetNow(){
+  return Math.floor(Math.round((mondayOf(new Date())-mondayOf(PLAN_START))/DAY_MS)/7);
+}
+function planStatus(){
+  const o=weekOffsetNow();
+  return o<0 ? 'before' : o>TOTAL_WEEKS-1 ? 'after' : 'active';
+}
+function currentWeek(){return Math.min(TOTAL_WEEKS,Math.max(1,weekOffsetNow()+1));}
+function weekStart(n){const d=new Date(PLAN_START);d.setDate(d.getDate()+(n-1)*7);return d;}
+function phaseOf(n){
+  for(const p of ['p1','p2']) if(PLAN[p].weeks.some(w=>w.n===n)) return p;
+  return 'p1';
+}
+function weekObj(n){const p=phaseOf(n);return PLAN[p].weeks.find(w=>w.n===n);}
+
+const DAY_IDX={Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6};
+function dayDate(n,label){
+  const d=weekStart(n);
+  d.setDate(d.getDate()+(DAY_IDX[label.slice(0,3)]||0));
+  return d;
+}
+const fmtD  = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fmtDW = d => d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+function weekRange(n){
+  const a=weekStart(n), b=new Date(a); b.setDate(b.getDate()+6);
+  return fmtD(a)+' – '+fmtD(b);
+}
+function weekRangeFull(n){
+  const a=weekStart(n), b=new Date(a); b.setDate(b.getDate()+6);
+  return fmtDW(a)+' – '+fmtDW(b);
+}
+function shortRange(n){
+  const a=weekStart(n), b=new Date(a); b.setDate(b.getDate()+6);
+  return a.getMonth()===b.getMonth()
+    ? a.getDate()+'–'+fmtD(b)
+    : fmtD(a)+'–'+fmtD(b);
+}
+function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function isToday(d){return sameDay(d,new Date());}
+
+// ── Button icons — inline SVG so they work offline and inherit button colour ──
+const SVG = (p) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" `
+  + `stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICONS = {
+  done : SVG('<path d="M20 6 9 17l-5-5"/>'),
+  skip : SVG('<path d="M18 6 6 18M6 6l12 12"/>'),
+  notes: SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 3v18M12 9.5h4.5M12 14.5h4.5"/>'),
+  intent: '<span class="emoji" aria-hidden="true">🎯</span>'
+};
+const tbtnInner = (icon, label) => `${ICONS[icon]}<span class="lbl">${label}</span>`;
+
+const BADGE_LABELS = {'b-key':'Key session','b-run':'Run','b-ride':'Ride','b-str':'Circuit','b-hit':'HIIT','b-rst':'Rest'};
+const ENERGY_EMOJIS = ['','😴','😕','😐','🙂','⚡'];
+const ENERGY_LABELS = ['','Exhausted','Low','OK','Good','Great'];
+
+// ── SESSION INTENT ───────────────────────────────────────────────────────────
+// Every session has ONE target variable. Everything else is a constraint held
+// constant so that the target variable means something.
+const INTENT = {
+  thr:{t:'Threshold ride',aim:'Raise the power you can hold for 20+ minutes — the lever that closes the FTP/MAP gap.',
+    tv:'Minutes accumulated in the 245–265W band.',
+    con:'Power band held tightly. Recoveries short and easy. Block 2 must match block 1.',
+    exe:'Open at the LOW end of the band — the first 3 minutes should feel too easy. Hold 90–95 rpm. Progress by adding time before raising power, never both in one week.',
+    win:'You finish able to do one more block, and the last block averages within 3W of the first.',
+    fail:'Opening 15–20W hot. The 4DP tests showed it: October faded from ~290W to the mid-240s, and the 8-min best sat 6% above the 20-min average. Even pacing was worth ~14W.'},
+  map:{t:'MAP intervals',aim:'Hold and extend the aerobic ceiling you just raised from 297 to 326W.',
+    tv:'Minutes at 90–98% of MAP (295–320W).',
+    con:'Every rep the same length and the same power. Recoveries easy and fixed — not extended because you feel tired.',
+    exe:'Rep 1 at the bottom of the band. Rep 5 should match rep 1. Cadence 92–98 rpm — the last block’s gains came from force, so spin up a little. Fuel the session.',
+    win:'Peak HR climbs across the set and the final rep lands within 5W of the first.',
+    fail:'Chasing a number on rep 1 and fading. Do not override the library targets upward — Nine Hammers at 105% of FTP broke rep 9.'},
+  ac:{t:'AC / neuromuscular',aim:'Protect and raise the 1-minute ceiling — currently the weakest dimension (+4% against +10% for MAP).',
+    tv:'Power on the 1-minute efforts (430–477W) or peak sprint power on the short efforts.',
+    con:'Fresh legs, full recovery, 105+ rpm. Identical gearing every time so NM stays comparable (970W baseline).',
+    exe:'Stop the set when a rep drops more than 8%. Quality beats quantity — this is sharpening, not conditioning.',
+    win:'Reps 1 and last within 5% of each other, cadence above 105 rpm throughout.',
+    fail:'Treating it as another threshold session. A fatigued AC set only trains fatigue.'},
+  z2:{t:'Long Z2 ride',aim:'Aerobic volume — the cheapest lever left, since you are averaging 4–5 hours a week.',
+    tv:'Time in the 150–195W band.',
+    con:'Conversational the whole way. Tempo inserts only where the card says so.',
+    exe:'Flat to rolling. Fuel 40–60g carbs/h, more beyond 2 hours. Hold 90+ rpm. If in doubt, ride easier.',
+    win:'Tuesday and Thursday key rides are unaffected.',
+    fail:'Drifting to 210W because the road tilts up, then paying for it on Tuesday.'},
+  rec:{t:'Recovery / openers',aim:'Blood flow and freshness at no fatigue cost.',
+    tv:'Leg speed with zero residual fatigue.',
+    con:'Under 145W for recovery spins; openers are short and finish fresh.',
+    exe:'Cadence above 90 rpm, light gears. Stop early if the legs feel good.',
+    win:'You feel better afterwards than before.',
+    fail:'Letting it become a workout.'},
+  circ:{t:'Garage circuit',aim:'Maintain strength and durability with minimal interference with the key rides.',
+    tv:'Clean, crisp rounds.',
+    con:'Never within 24h of a threshold or MAP ride if the legs are heavy. Fewer rounds in deload weeks.',
+    exe:'Stop a set early rather than grinding a poor rep. Core is part of the circuit, not an extra.',
+    win:'No soreness on Thursday’s MAP ride.',
+    fail:'Adding rounds because it felt easy, then arriving at Thursday heavy.'},
+  run:{t:'Easy run',aim:'One run a week to keep the running engine ticking over.',
+    tv:'Completed in daylight at easy effort.',
+    con:'Z1 only. Strides optional. No quality — the bike carries the intensity this block.',
+    exe:'5:20–5:50/km. Run before the ride if they ever share a day.',
+    win:'Legs feel normal on Tuesday.',
+    fail:'Racing it because the bike legs feel strong.'},
+  test:{t:'4DP retest — Full Frontal',aim:'Measure the block and reset all four benchmarks (NM, AC, MAP, FTP).',
+    tv:'A repeatable, honestly paced set of four efforts.',
+    con:'Same conditions as 26 Nov: same bike with the big ring reachable, fan on, mid-morning, same fuelling. Log gearing and room temperature. Weigh in.',
+    exe:'Pace the 20 minutes evenly — today’s test had a 2% spread between the 8-min best and the 20-min average. Match that or beat it.',
+    win:'Power flat across the 20 minutes and HR climbing cleanly with it.',
+    fail:'Changing the setup. Oct 10 lost the big ring and the NM comparison went with it.'}
+};
+
+function inferIntent(day){
+  if(day.rest)return null;
+  const s=day.s||'';
+  if(/4DP|Full Frontal/i.test(s))return 'test';
+  if(/^MAP/i.test(s))return 'map';
+  if(/^(AC|NM)|Standing/i.test(s))return 'ac';
+  if(/Threshold|Sweet spot/i.test(s))return 'thr';
+  if(day.b==='b-str')return 'circ';
+  if(day.b==='b-run')return 'run';
+  if(day.b==='b-ride')return /Long|festive|Z2/i.test(s)?'z2':'rec';
+  return null;
+}
+
+function intentHTML(key){
+  const i=INTENT[key];
+  if(!i)return '';
+  const row=(lbl,txt,cls)=>`<div class="intent-row${cls?' '+cls:''}"><span class="intent-lbl">${lbl}</span><span class="intent-txt">${txt}</span></div>`;
+  return `<div class="intent-hd">🎯 ${i.t} — session intent</div>`+
+    row('Aim',i.aim)+
+    row('Target variable',i.tv)+
+    row('Constraints',i.con)+
+    row('Execution',i.exe)+
+    row('Success looks like',i.win)+
+    row('Failure mode',i.fail,'fail');
+}
+
+function toggleIntent(dKey){
+  const el=document.getElementById('in_'+dKey);
+  if(!el)return;
+  const open=el.classList.toggle('vis');
+  const b=document.getElementById('ib_'+dKey);
+  if(b){b.classList.toggle('is-open',open);b.setAttribute('aria-expanded',open?'true':'false');}
+}
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+function sv(k,v){try{localStorage.setItem('wcb2_'+k,JSON.stringify(v));}catch(e){}}
+function ld(k,d){try{const v=localStorage.getItem('wcb2_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+
+// ── Phase switching ───────────────────────────────────────────────────────────
+function showPhase(id,btn){
+  document.querySelectorAll('.phase-panel').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.phase-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Week switching ────────────────────────────────────────────────────────────
+function showWeek(phaseId,wNum){
+  const phase=PLAN[phaseId];
+  phase.weeks.forEach(w=>{
+    const wp=document.getElementById('wp_'+phaseId+'_'+w.n);
+    const wt=document.getElementById('wt_'+phaseId+'_'+w.n);
+    if(wp)wp.classList.remove('active');
+    if(wt)wt.classList.remove('active');
+  });
+  const wp=document.getElementById('wp_'+phaseId+'_'+wNum);
+  const wt=document.getElementById('wt_'+phaseId+'_'+wNum);
+  if(wp)wp.classList.add('active');
+  if(wt)wt.classList.add('active');
+}
+
+// ── Anchor the app to today ───────────────────────────────────────────────────
+function goToCurrentWeek(scroll){
+  const st=planStatus();
+  const n=currentWeek();
+  const pid=phaseOf(n);
+  document.querySelectorAll('.phase-panel').forEach(el=>el.classList.toggle('active',el.id===pid));
+  document.querySelectorAll('.phase-tab').forEach(el=>el.classList.toggle('active',el.dataset.phase===pid));
+  showWeek(pid,n);
+  if(scroll){
+    const target = (st==='active' ? document.querySelector('#wp_'+pid+'_'+n+' .day-card[data-today]') : null)
+                || document.getElementById('wp_'+pid+'_'+n);
+    if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function renderTodayBar(){
+  const bar=document.getElementById('today-bar');
+  if(!bar)return;
+  const st=planStatus();
+  const n=currentWeek();
+  const week=weekObj(n);
+  const phaseLabel=PLAN[phaseOf(n)].label;
+
+  if(st==='before'){
+    bar.innerHTML=`<div class="tb-main"><span class="tb-kicker">Not started</span>
+      <span class="tb-session">Week 1 begins ${fmtDW(weekStart(1))}</span>
+      <span class="tb-meta">${phaseLabel}</span></div>
+      <button class="tb-btn" onclick="goToCurrentWeek(true)">Go to Week 1</button>`;
+    return;
+  }
+  if(st==='after'){
+    bar.innerHTML=`<div class="tb-main"><span class="tb-kicker">Plan complete</span>
+      <span class="tb-session">8 weeks done — ${fmtDW(weekStart(1))} to ${weekRangeFull(TOTAL_WEEKS).split(' – ')[1]}</span>
+      <span class="tb-meta">Time to set the next block.</span></div>
+      <button class="tb-btn" onclick="goToCurrentWeek(true)">Go to Week 8</button>`;
+    return;
+  }
+
+  const today=new Date();
+  const todays=week.days.filter(d=>isToday(dayDate(n,d.n)));
+  const names=todays.length?todays.map(d=>d.s).join('  +  '):'Nothing scheduled';
+  bar.innerHTML=`<div class="tb-main">
+      <span class="tb-kicker">Today · ${fmtDW(today)}</span>
+      <span class="tb-session">${names}</span>
+      <span class="tb-meta">Week ${n} of ${TOTAL_WEEKS} · ${phaseLabel}${week.deload?' · deload':''}</span>
+    </div>
+    <button class="tb-btn" onclick="goToCurrentWeek(true)">Jump to today</button>`;
+}
+
+// If the app sits open past midnight, re-anchor rather than showing stale state
+let ANCHOR_DAY=new Date().getDate();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&new Date().getDate()!==ANCHOR_DAY)location.reload();
+});
+
+// ── Build UI ──────────────────────────────────────────────────────────────────
+function buildPhase(phaseId){
+  const phase=PLAN[phaseId];
+  const tabsEl=document.getElementById(phaseId+'-tabs');
+  const weeksEl=document.getElementById(phaseId+'-weeks');
+
+  phase.weeks.forEach((week,wi)=>{
+    const wKey=phaseId+'_'+week.n;
+
+    // Tab
+    const tab=document.createElement('button');
+    tab.className='week-tab'+(wi===0?' active':'');
+    tab.id='wt_'+wKey;
+    if(week.n===currentWeek()&&planStatus()==='active')tab.classList.add('is-now');
+    tab.innerHTML=`<span>Week ${week.n}${week.deload?' ↓':''}</span><span class="wt-date">${shortRange(week.n)}</span>`;
+    tab.onclick=()=>showWeek(phaseId,week.n);
+    tabsEl.appendChild(tab);
+
+    // Week panel
+    const wp=document.createElement('div');
+    wp.className='week-panel'+(wi===0?' active':'');
+    wp.id='wp_'+wKey;
+
+    const wd=document.createElement('p');
+    wd.className='week-dates';
+    const live=(week.n===currentWeek()&&planStatus()==='active');
+    wd.innerHTML=weekRangeFull(week.n)+(live?' &nbsp;·&nbsp; <span class="live">● this week</span>':'');
+    wp.appendChild(wd);
+
+    if(week.deload){
+      const b=document.createElement('div');
+      b.className='deload-banner';
+      b.textContent='⬇ Deload week — volume reduces. Planned recovery. Do not add sessions.';
+      wp.appendChild(b);
+    }
+
+    const fc=document.createElement('div');
+    fc.className='week-focus';
+    fc.innerHTML=week.focus;
+    wp.appendChild(fc);
+
+    const sm=document.createElement('div');
+    sm.className='week-summary';
+    sm.id='sm_'+wKey;
+    wp.appendChild(sm);
+
+    const grid=document.createElement('div');
+    grid.className='day-grid';
+
+    week.days.forEach((day,di)=>{
+      const dKey=wKey+'_d'+di;
+      const status=ld(dKey+'_status','pending');
+      const notes=ld(dKey+'_notes','');
+      const sleepV=ld(dKey+'_sleep','');
+      const energyV=ld(dKey+'_energy',0);
+      const iKey=inferIntent(day);
+
+      const dDate=dayDate(week.n,day.n);
+      const dToday=isToday(dDate);
+      const dPast=midnight(dDate)<midnight(new Date());
+
+      const dc=document.createElement('div');
+      dc.id='dc_'+dKey;
+      dc.className='day-card'+(day.rest?' rest-bg':'')+(status==='done'?' done-card':status==='skipped'?' skip-card':'')
+        +(dToday?' is-today':'')+(dPast&&status==='pending'?' is-past':'');
+      if(dToday)dc.setAttribute('data-today','1');
+
+      const eBtns=ENERGY_EMOJIS.slice(1).map((e,i)=>`<button class="ebtn${energyV===i+1?' active':''}" id="eb_${dKey}_${i+1}" title="${ENERGY_LABELS[i+1]}" onclick="setEnergy('${dKey}','${wKey}','${phaseId}',${i+1})">${e}</button>`).join('');
+
+      // Key sessions show intent expanded by default; everything else collapsed.
+      const iOpen=iKey&&day.b==='b-key';
+      const iBtn=iKey?`<button class="tbtn tbtn-intent${iOpen?' is-open':''}" id="ib_${dKey}" aria-expanded="${iOpen?'true':'false'}" onclick="toggleIntent('${dKey}')">${tbtnInner('intent','Intent')}</button>`:'';
+      const iPanel=iKey?`<div class="intent${iOpen?' vis':''}" id="in_${dKey}">${intentHTML(iKey)}</div>`:'';
+
+      dc.innerHTML=`
+        <span class="day-name">${day.n}<span class="dn-date">${fmtD(dDate)}</span>${dToday?'<span class="dn-today">TODAY</span>':''}</span>
+        <span class="session-name">${day.s}</span>
+        <span class="session-detail">${day.d}</span>
+        <span class="badge ${day.b}">${BADGE_LABELS[day.b]||'Rest'}</span>
+        <div class="ctrl-row">
+          ${iBtn}
+          <button class="tbtn tbtn-done${status==='done'?' is-done':''}" id="db_${dKey}" onclick="setStatus('${dKey}','${wKey}','${phaseId}','done')">${tbtnInner('done',status==='done'?'Done':'Mark done')}</button>
+          <button class="tbtn tbtn-skip${status==='skipped'?' is-skip':''}" id="sb_${dKey}" onclick="setStatus('${dKey}','${wKey}','${phaseId}','skipped')">${tbtnInner('skip',status==='skipped'?'Skipped':'Skip')}</button>
+          <button class="tbtn tbtn-notes${notes?' is-open':''}" id="nb_${dKey}" aria-expanded="${notes?'true':'false'}" onclick="toggleNote('${dKey}')">${tbtnInner('notes','Notes')}</button>
+        </div>
+        ${iPanel}
+        <div class="sleep-row">
+          <span class="slabel">😴</span>
+          <input class="sinput" type="number" min="3" max="12" step="0.5" placeholder="hrs" value="${sleepV}" id="si_${dKey}" onchange="saveSleep('${dKey}','${wKey}','${phaseId}')" title="Hours slept"/>
+          <span class="slabel" style="margin-left:3px">Energy</span>
+          ${eBtns}
+        </div>
+        <textarea class="ntxt${notes?' vis':''}" id="nt_${dKey}" placeholder="Notes…" onchange="saveNote('${dKey}')">${notes}</textarea>
+      `;
+      grid.appendChild(dc);
+    });
+    wp.appendChild(grid);
+
+    // Week note + export
+    const wNote=ld(wKey+'_note','');
+    const wn=document.createElement('div');
+    wn.className='wnote-wrap';
+    wn.innerHTML=`
+      <div class="wnote-hdr">
+        <span class="wnote-lbl">Week notes / Sunday check-in</span>
+        <button class="exp-btn" onclick="exportWeek('${wKey}','${phaseId}',${week.n})">📋 Export for check-in</button>
+        <button class="clr-btn" onclick="clearWeek('${wKey}','${phaseId}',${week.n})">Reset week</button>
+      </div>
+      <textarea class="wnote" id="wn_${wKey}" placeholder="How did the week go? Notes for Monday check-in…" onchange="saveWNote('${wKey}')">${wNote}</textarea>
+      <div id="exp_${wKey}" class="exp-out">
+        <div class="exp-hdr">
+          <span class="exp-lbl">Copy and paste into Claude ↓</span>
+          <button class="copy-btn" onclick="copyExport('${wKey}')">Copy</button>
+        </div>
+        <textarea class="exp-txt" id="et_${wKey}" readonly></textarea>
+      </div>
+    `;
+    wp.appendChild(wn);
+    weeksEl.appendChild(wp);
+    updateSummary(wKey,phaseId,wi);
+  });
+}
+
+// ── Status ────────────────────────────────────────────────────────────────────
+function setStatus(dKey,wKey,phaseId,val){
+  const cur=ld(dKey+'_status','pending');
+  const ns=cur===val?'pending':val;
+  sv(dKey+'_status',ns);
+  const dc=document.getElementById('dc_'+dKey);
+  dc.classList.remove('done-card','skip-card');
+  if(ns==='done')dc.classList.add('done-card');
+  if(ns==='skipped')dc.classList.add('skip-card');
+  const db=document.getElementById('db_'+dKey);
+  const sb=document.getElementById('sb_'+dKey);
+  db.innerHTML=tbtnInner('done',ns==='done'?'Done':'Mark done');
+  db.className='tbtn tbtn-done'+(ns==='done'?' is-done':'');
+  sb.innerHTML=tbtnInner('skip',ns==='skipped'?'Skipped':'Skip');
+  sb.className='tbtn tbtn-skip'+(ns==='skipped'?' is-skip':'');
+  const wi=PLAN[phaseId].weeks.findIndex(w=>wKey===phaseId+'_'+w.n);
+  updateSummary(wKey,phaseId,wi);
+}
+
+// ── Sleep / energy ────────────────────────────────────────────────────────────
+function saveSleep(dKey,wKey,phaseId){
+  sv(dKey+'_sleep',document.getElementById('si_'+dKey).value);
+  const wi=PLAN[phaseId].weeks.findIndex(w=>wKey===phaseId+'_'+w.n);
+  updateSummary(wKey,phaseId,wi);
+}
+function setEnergy(dKey,wKey,phaseId,val){
+  const cur=ld(dKey+'_energy',0);
+  const ns=cur===val?0:val;
+  sv(dKey+'_energy',ns);
+  for(let i=1;i<=5;i++){const b=document.getElementById('eb_'+dKey+'_'+i);if(b)b.classList.toggle('active',i===ns);}
+  const wi=PLAN[phaseId].weeks.findIndex(w=>wKey===phaseId+'_'+w.n);
+  updateSummary(wKey,phaseId,wi);
+}
+
+// ── Notes ─────────────────────────────────────────────────────────────────────
+function toggleNote(dKey){
+  const el=document.getElementById('nt_'+dKey);
+  const open=el.classList.toggle('vis');
+  const b=document.getElementById('nb_'+dKey);
+  if(b){b.classList.toggle('is-open',open);b.setAttribute('aria-expanded',open?'true':'false');}
+  if(open)el.focus();
+}
+function saveNote(dKey){sv(dKey+'_notes',document.getElementById('nt_'+dKey).value);}
+function saveWNote(wKey){sv(wKey+'_note',document.getElementById('wn_'+wKey).value);}
+
+// ── Summary bar ───────────────────────────────────────────────────────────────
+function updateSummary(wKey,phaseId,wi){
+  const week=PLAN[phaseId].weeks[wi];
+  if(!week)return;
+  let done=0,skipped=0,slT=0,slC=0,enT=0,enC=0;
+  const nonRest=week.days.filter(d=>!d.rest);
+  week.days.forEach((day,di)=>{
+    const dKey=wKey+'_d'+di;
+    const s=ld(dKey+'_status','pending');
+    if(!day.rest){if(s==='done')done++;if(s==='skipped')skipped++;}
+    const sl=parseFloat(ld(dKey+'_sleep',''));
+    if(!isNaN(sl)&&sl>0){slT+=sl;slC++;}
+    const en=ld(dKey+'_energy',0);
+    if(en>0){enT+=en;enC++;}
+  });
+  const total=nonRest.length;
+  const pct=total>0?Math.round((done/total)*100):0;
+  const avgSl=slC>0?(slT/slC).toFixed(1):null;
+  const avgEn=enC>0?(enT/enC).toFixed(1):null;
+  const el=document.getElementById('sm_'+wKey);
+  if(el)el.innerHTML=
+    `<strong>${done}/${total}</strong> sessions completed &nbsp;·&nbsp; ${skipped} skipped `+
+    `<span class="pbar-wrap"><span class="pbar-fill" style="width:${pct}%"></span></span> <span style="margin-left:4px">${pct}%</span>`+
+    (avgSl?`&nbsp;·&nbsp; 😴 avg <strong>${avgSl}h</strong>`:'')+
+    (avgEn?`&nbsp;·&nbsp; Energy avg <strong>${avgEn}</strong> ${ENERGY_EMOJIS[Math.round(parseFloat(avgEn))]}` :'');
+  const tab=document.getElementById('wt_'+wKey);
+  if(tab)tab.classList.toggle('wdone',done===total&&total>0);
+}
+
+// ── Export ────────────────────────────────────────────────────────────────────
+function exportWeek(wKey,phaseId,wNum){
+  const wi=PLAN[phaseId].weeks.findIndex(w=>wKey===phaseId+'_'+w.n);
+  const week=PLAN[phaseId].weeks[wi];
+  const phase=PLAN[phaseId];
+  const sLabels={done:'✓ Done',skipped:'— Skipped',pending:'○ Pending'};
+  let lines=[];
+  lines.push('WINTER CYCLING BLOCK 2 — WEEK '+wNum+' CHECK-IN');
+  lines.push(phase.label);
+  lines.push('Focus: '+week.focus.replace(/<[^>]+>/g,''));
+  lines.push('─'.repeat(48));
+  week.days.forEach((day,di)=>{
+    const dKey=wKey+'_d'+di;
+    const status=ld(dKey+'_status','pending');
+    const sleep=ld(dKey+'_sleep','');
+    const energy=ld(dKey+'_energy',0);
+    const notes=ld(dKey+'_notes','');
+    const iKey=inferIntent(day);
+    lines.push(`${day.n.toUpperCase()}  ${day.s}`);
+    if(iKey&&day.b==='b-key')lines.push(`  Intent: ${INTENT[iKey].t} — target variable: ${INTENT[iKey].tv}`);
+    lines.push(`  Status: ${sLabels[status]||'○ Pending'}  |  Sleep: ${sleep?sleep+'h':'—'}  |  Energy: ${energy?ENERGY_LABELS[energy]:'—'}`);
+    if(notes.trim())lines.push('  Notes: '+notes.trim());
+  });
+  lines.push('─'.repeat(48));
+  const wNote=ld(wKey+'_note','');
+  lines.push('Week notes:\n'+(wNote.trim()||'(none)'));
+  lines.push('─'.repeat(48));
+  const nonRest=week.days.filter(d=>!d.rest);
+  let done=0,skipped=0,slT=0,slC=0,enT=0,enC=0;
+  week.days.forEach((day,di)=>{
+    const dKey=wKey+'_d'+di;
+    const s=ld(dKey+'_status','pending');
+    if(!day.rest){if(s==='done')done++;if(s==='skipped')skipped++;}
+    const sl=parseFloat(ld(dKey+'_sleep',''));if(!isNaN(sl)&&sl>0){slT+=sl;slC++;}
+    const en=ld(dKey+'_energy',0);if(en>0){enT+=en;enC++;}
+  });
+  lines.push(`Sessions: ${done}/${nonRest.length} completed, ${skipped} skipped`);
+  if(slC>0)lines.push(`Avg sleep: ${(slT/slC).toFixed(1)}h/night`);
+  if(enC>0)lines.push(`Avg energy: ${(enT/enC).toFixed(1)}/5`);
+  const expEl=document.getElementById('exp_'+wKey);
+  const txtEl=document.getElementById('et_'+wKey);
+  txtEl.value=lines.join('\n');
+  expEl.style.display=expEl.style.display==='none'||expEl.style.display===''?'block':'none';
+}
+function copyExport(wKey){
+  const el=document.getElementById('et_'+wKey);
+  el.select();
+  try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand('copy');}
+  document.querySelectorAll('.copy-btn').forEach(b=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',2000);});
+}
+
+// ── Clear week ────────────────────────────────────────────────────────────────
+function clearWeek(wKey,phaseId,wNum){
+  if(!confirm('Reset all data for this week?'))return;
+  const wi=PLAN[phaseId].weeks.findIndex(w=>wKey===phaseId+'_'+w.n);
+  const week=PLAN[phaseId].weeks[wi];
+  week.days.forEach((day,di)=>{
+    const dKey=wKey+'_d'+di;
+    sv(dKey+'_status','pending');sv(dKey+'_notes','');sv(dKey+'_sleep','');sv(dKey+'_energy',0);
+    const dc=document.getElementById('dc_'+dKey);if(dc)dc.classList.remove('done-card','skip-card');
+    const db=document.getElementById('db_'+dKey);if(db){db.innerHTML=tbtnInner('done','Mark done');db.className='tbtn tbtn-done';}
+    const sb=document.getElementById('sb_'+dKey);if(sb){sb.innerHTML=tbtnInner('skip','Skip');sb.className='tbtn tbtn-skip';}
+    const nb=document.getElementById('nb_'+dKey);if(nb){nb.classList.remove('is-open');nb.setAttribute('aria-expanded','false');}
+    const nt=document.getElementById('nt_'+dKey);if(nt){nt.value='';nt.classList.remove('vis');}
+    const si=document.getElementById('si_'+dKey);if(si)si.value='';
+    for(let i=1;i<=5;i++){const eb=document.getElementById('eb_'+dKey+'_'+i);if(eb)eb.classList.remove('active');}
+  });
+  sv(wKey+'_note','');
+  const wn=document.getElementById('wn_'+wKey);if(wn)wn.value='';
+  const ex=document.getElementById('exp_'+wKey);if(ex)ex.style.display='none';
+  updateSummary(wKey,phaseId,wi);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildPhase('p1');
+buildPhase('p2');
+
+// Open on the live week, every time
+renderTodayBar();
+goToCurrentWeek(false);
+
+// ── PWA: register service worker for offline use ─────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Service worker unavailable (e.g. opened as file://) — app still works, just no offline caching
+    });
+  });
+}
+</script>
+</body>
+</html>
